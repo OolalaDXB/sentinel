@@ -1,8 +1,8 @@
 {
   "source": "OolalaDXB/BEAUX",
   "path": "packages/sentinel",
-  "commit": "f7becaba51090b44c61ef6740be2238e547c9565",
-  "note": "README.md porte un paragraphe propre à la publication (source et UPSTREAM.json) ; tout le reste est identique à BEAUX.",
+  "commit": "0253900c1e8db630b50e24641544df7aaf042fa7",
+  "note": "README.md porte un paragraphe propre \u00e0 la publication (source et UPSTREAM.json) ; tout le reste est identique \u00e0 BEAUX.",
   "files": {
     "README.md": "65e43ce9ce4117204ac446360f4b54bd9189936ebf24ab4c92c8ad4a63ab8a04",
     "scripts/db-test.sh": "2e0d1f47837c8ec73c72314ad612bb45c1e028788e9165cd6f29b5a8ff460d36",
