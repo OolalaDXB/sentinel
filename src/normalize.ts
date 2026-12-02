@@ -1,8 +1,8 @@
 /**
  * Une erreur, quelle que soit sa forme, devient un `NormalizedError`.
  *
- * Origine : 9 erreurs du journal SILLON portaient le message
- * « [object Object] ». Une erreur Supabase (PostgrestError) est un OBJET, pas
+ * Origine : 9 erreurs du journal du premier hôte portaient le message
+ * « [object Object] ». Une erreur d'un client de base (PostgrestError) est un OBJET, pas
  * une `Error` : `String(err)` le rendait illisible et perdait son code,
  * son détail et son indice — exactement ce qui dit quoi faire.
  */
@@ -34,6 +34,31 @@ export function classify(name: string | null, message: string, code: string | nu
   if (NETWORK.test(message)) return 'network';
   if (name && /Error$/.test(name)) return 'javascript';
   return 'unknown';
+}
+
+/**
+ * Une requête INTERROMPUE n'est pas un défaut : changement de page, onglet mis
+ * en veille par le navigateur, requête remplacée par une plus récente. Constaté
+ * sur le premier hôte le 2026-11-09 (« AbortError: signal is aborted without
+ * reason », un onglet du portail resté ouvert la nuit).
+ */
+const ABORTED = /^AbortError\b|The (user|operation) (was )?aborted/i;
+
+export function isAborted(name: string | null, message: string): boolean {
+  return name === 'AbortError' || ABORTED.test(message);
+}
+
+/**
+ * « Script error. » SANS pile : le navigateur masque l'erreur d'un script d'une
+ * autre origine (extension, script tiers) — ni message, ni fichier, ni ligne.
+ * Rien à lire ni à corriger chez l'hôte (constaté le 2026-11-27, trois fois en
+ * quatre minutes sur l'accueil d'un hôte, aucune pile). Avec une pile, ce
+ * n'est plus une erreur masquée : elle part.
+ */
+const OPAQUE_SCRIPT = /^script error\.?$/i;
+
+export function isOpaqueScriptError(message: string, stack: string | null | undefined): boolean {
+  return OPAQUE_SCRIPT.test(message.trim()) && !(stack && stack.trim());
 }
 
 export function isStaleChunk(message: string): boolean {
